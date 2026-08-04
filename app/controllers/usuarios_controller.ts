@@ -1,11 +1,13 @@
 // Importa el tipo HttpContext para acceder a los parametros y construir respuestas HTTP.
 import type { HttpContext } from '@adonisjs/core/http'
 
-// Importa el modelo Usuario, que representa la tabla usuarios de la base de datos.
+import UsuarioService from '#services/usuario_service'
 import Usuario from '#models/usuario'
 
 // Agrupa los metodos que atienden las solicitudes relacionadas con usuarios.
 export default class UsuariosController {
+  private usuarioService = new UsuarioService()
+
   // Obtiene todos los usuarios almacenados en la base de datos.
   async getAll({ response }: HttpContext) {
     // Ejecuta una consulta SELECT sobre la tabla usuarios mediante el modelo.
@@ -35,6 +37,17 @@ export default class UsuariosController {
     return response.ok({
       mensaje: 'Usuario obtenido correctamente',
       datos: usuario,
+    })
+  }
+
+  async createUser({ request, response }: HttpContext) {
+    const data = request.only(['nombre'])
+
+    const usuario = await this.usuarioService.crear(data)
+
+    return response.created({
+      message: 'Usuario creado correctamente',
+      data: usuario,
     })
   }
 }
